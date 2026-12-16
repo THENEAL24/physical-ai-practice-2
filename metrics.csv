@@ -1,0 +1,7 @@
+name,iterations,checkpoint,seconds,mean_reward,delta_reward,successes,delta_pp,lifts,median_cm,command,change,infer
+control_101,101,model_100.pt,539,556.48,0.0,0,0,0,39.25,python3 train.py --exp_name baseline,,python3 inference.py --checkpoint logs/baseline/model_100.pt --episodes 10
+short_50,50,model_49.pt,303,444.41387939453125,-112.07,0,0,0,37.85,python3 train.py --max_iters 50 --exp_name short_50,,python3 inference.py --checkpoint logs/short_50/model_49.pt --episodes 10
+box_target_strong_101,101,model_100.pt,544,590.224609375,33.74,0,0,0,41.0,python3 train.py --max_iters 101 --exp_name box_target_strong_101,env_cfg.reward_config.scales.box_target = 40.0,python3 inference.py --checkpoint logs/box_target_strong_101/model_100.pt --episodes 10
+qpos_strong_101,101,model_100.pt,484,4297.48681640625,3741.01,0,0,0,38.55,python3 train.py --max_iters 101 --exp_name qpos_strong_101,env_cfg.reward_config.scales.robot_target_qpos = 30.0,python3 inference.py --checkpoint logs/qpos_strong_101/model_100.pt --episodes 10
+box_target_half_101,101,model_100.pt,544,581.9032592773438,25.42,0,0,0,39.0,python3 train.py --max_iters 101 --exp_name box_target_half_101,env_cfg.reward_config.scales.box_target = 4.0,python3 inference.py --checkpoint logs/box_target_half_101/model_100.pt --episodes 10
+control_601,601,model_600.pt,2843,1282.64,726.16,8,80,10,1.55,python3 train.py --exp_name baseline,,python3 inference.py --checkpoint logs/baseline/model_600.pt --episodes 10

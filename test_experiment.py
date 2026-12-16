@@ -2,10 +2,21 @@
 import tempfile
 import unittest
 from pathlib import Path
+from quick import SHORT, parse_curve
 from experiment import PLAN, final_checkpoint, parse_eval, train_code
 
 
 class Checks(unittest.TestCase):
+    def test_elapsed(self):
+        log = ("Learning iteration 100/1001\nMean reward: 556.48\n"
+               "Time elapsed: 0:08:59\nLearning iteration 101/1001\n")
+        self.assertEqual(parse_curve(log), {100: (556.48, 539)})
+
+    def test_short_budget(self):
+        self.assertEqual(SHORT["short_50"], ("", 50))
+        self.assertEqual({n for change, n in SHORT.values() if change}, {101})
+        self.assertEqual(len({change for change, n in SHORT.values() if change}), 3)
+
     def test_isolation(self):
         src = ("def main():\n    args = parse_args()\n"
                "    raw_env = registry.load(ENV_NAME, config=env_cfg)\n")
