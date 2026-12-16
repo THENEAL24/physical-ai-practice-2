@@ -4,6 +4,8 @@
 
 Может ли робот получить больше награды и при этом реже доставлять куб? Чтобы разделить два эффекта, сравниваю обучение с тем же критерием успеха и разными весами награды. Успех — расстояние от центра куба до цели **строго меньше 5 см на последнем шаге**. Подъём выше 20 см учитывается отдельно.
 
+[Открыть блокнот в Colab](https://colab.research.google.com/github/THENEAL24/physical-ai-practice-2/blob/main/Practice_2.ipynb) · [Зафиксированные зависимости](requirements.txt)
+
 ## План эксперимента
 
 | Имя | Единственное изменение | Что проверяю |
@@ -21,7 +23,7 @@
 | Параметр | Файл или способ доступа | Ключ или флаг | Значение по умолчанию |
 |---|---|---|---|
 | num_envs | train.py → device_utils.default_num_envs | `--num_envs` | 4096 на CUDA, 64 на CPU/MPS |
-| learning_rate | config.py → build_runner_cfg → manipulation_params.rsl_rl_config | `cfg_dict["algorithm"]["learning_rate"]` | Читается из версии Playground и записывается в baseline/ppo.json |
+| learning_rate | config.py → build_runner_cfg → manipulation_params.rsl_rl_config | `cfg_dict["algorithm"]["learning_rate"]` | 0.001 (начальное значение, адаптивное расписание) |
 | max_iters | train.py → parse_args | `--max_iters` | 1001, нумерация от 0 до 1000 |
 | gripper_box | registry.get_default_config → конфигурация PandaPickCube | `env_cfg.reward_config.scales.gripper_box` | 4.0 |
 
@@ -32,11 +34,13 @@
 Исходный проект [Яндекс Практикума, ревизия 70ea0fe](https://sourcecraft.dev/practicum/ap-physicalai-1/commit/70ea0fe0e039846126bd0f87f38738b710a0d515) загружается в отдельный каталог. Нужны Linux с NVIDIA, Git, Python 3 и PyTorch с CUDA. В Colab выберите ускоритель GPU и выполните в новой ячейке следующие команды.
 
 ```python
-%pip install -q "playground[learning]" "jax[cuda12]" tensorboard matplotlib
 !git clone https://github.com/THENEAL24/physical-ai-practice-2.git
 %cd physical-ai-practice-2
+%pip install -q -r requirements.txt
 !python3 experiment.py
 ```
+
+Версии в requirements.txt соответствуют проверке в Colab на Tesla T4 с Python 3.13 и PyTorch 2.14.1+cu130. Для воспроизведения используйте отдельное окружение.
 
 В настроенном GPU-контейнере запустите `python3 experiment.py`. Для одного опыта добавьте, например, `--only max_iters_500`. В каждом процессе заново применяется исходный конфиг. Seed обучения равен 1, в том числе для инициализации PyTorch. Каждый последний чекпоинт проходит `python3 inference.py --checkpoint logs/<имя>/model_<номер>.pt --episodes 10` с seed 42–51. Для работы без дисплея скрипт использует цикл записи из inference.py и пропускает отрисовку кадров. Сами действия, физика и пороги сохранены.
 

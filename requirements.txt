@@ -1,0 +1,7 @@
+playground[learning]==0.1.0
+mujoco==3.5.0
+mujoco-mjx==3.5.0
+rsl-rl-lib==5.5.2
+jax[cuda12]==0.11.1
+tensorboard
+matplotlib

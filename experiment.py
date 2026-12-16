@@ -67,10 +67,16 @@ def run_logged(command, path):
         command, cwd=WORK, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
         text=True, errors="replace", env=env
     ) as proc:
+        current = ""
         last = time.monotonic()
         for line in proc.stdout:
             log.write(line)
-            if time.monotonic() - last > 45 or "Итого:" in line or "завершено за" in line:
+            if "Learning iteration" in line:
+                current = line.strip()
+            progress = "ETA:" in line and time.monotonic() - last > 45
+            if progress or "Итого:" in line or "завершено за" in line:
+                if progress:
+                    print(current, flush=True)
                 print(line.strip(), flush=True)
                 log.flush()
                 last = time.monotonic()
