@@ -1,0 +1,6 @@
+work/
+__pycache__/
+.DS_Store
+quick_results/
+
+results/

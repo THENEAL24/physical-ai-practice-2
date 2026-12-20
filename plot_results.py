@@ -12,7 +12,20 @@ def plot(folder):
     with (folder / 'curves.csv').open() as f:
         for r in DictReader(f):
             curves[r['name']].append((int(r['iteration'])+1, float(r['mean_reward'])))
-    titles = ['Контроль · 101', 'Масштаб · 50', 'К цели ×5', 'Поза ×100', 'К цели ×0,5', 'Контроль · 601']
+    def title(row):
+        name, n = row['name'], row['iterations']
+        if name.startswith(('baseline', 'control_')):
+            return f'Контроль · {n}'
+        if name.startswith(('short_', 'max_iters_')):
+            return f'Масштаб · {n}'
+        if name.startswith('box_target_strong'):
+            return 'К цели ×5'
+        if name.startswith('qpos_strong'):
+            return 'Поза ×100'
+        if name.startswith('box_target_half'):
+            return 'К цели ×0,5'
+        return name
+    titles = [title(r) for r in metrics]
     colors = ['#124466','#a65f0b','#00796b','#b44459','#7053a1','#246b9e']
     plt.rcParams.update({'font.family': 'DejaVu Sans', 'font.size': 11,
                          'axes.spines.right': False, 'axes.spines.top': False,
@@ -29,7 +42,8 @@ def plot(folder):
         ax.set_title(title, loc='left', fontweight='bold', color=color, pad=10)
         ax.set_title(f'{y[-1]:.2f}', loc='right', pad=10)
         ax.set_xlim(0, x[-1]*1.04)
-        ax.set_ylim(0, max(y)*1.12)
+        span = max(max(y)-min(y), 1.)
+        ax.set_ylim(min(0, min(y)-.05*span), max(1, max(y)+.12*span))
         ax.yaxis.set_major_locator(MaxNLocator(4))
         ax.grid(axis='y', color='#e3eaf0')
         ax.set_axisbelow(True)
